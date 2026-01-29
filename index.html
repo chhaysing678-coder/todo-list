@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Daily Planner</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background-color: #f3f4f6;
+            display: flex;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            width: 100%;
+            max-width: 650px;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+        }
+
+        .header-section {
+            text-align: center;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #eee;
+            padding-bottom: 10px;
+        }
+        
+        #currentDate { font-weight: bold; color: #666; }
+
+        /* Inputs */
+        .input-card {
+            background: #f9fafb;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            border: 1px solid #e5e7eb;
+        }
+
+        .row { display: flex; gap: 10px; margin-bottom: 10px; }
+        .time-field { display: flex; flex-direction: column; flex: 1; }
+        label { font-size: 11px; font-weight: bold; color: #9ca3af; }
+        input { padding: 10px; border: 1px solid #d1d5db; border-radius: 6px; }
+        .task-input { flex: 3; }
+
+        button { cursor: pointer; border: none; border-radius: 6px; font-weight: 600; }
+        .add-btn { background: #2563eb; color: white; width: 100%; padding: 12px; }
+        .print-btn { background: #111827; color: white; width: 100%; padding: 15px; margin-top: 10px; }
+        .delete-btn { background: #fee2e2; color: #ef4444; padding: 4px 8px; }
+
+        /* List Items */
+        ul { list-style: none; padding: 0; margin: 0; }
+        li {
+            display: flex;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid #f3f4f6;
+            gap: 15px;
+            page-break-inside: avoid; /* Prevents splitting a task across pages */
+        }
+        .time-box {
+            background: #eff6ff;
+            color: #1e40af;
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-family: monospace;
+            min-width: 100px;
+            text-align: center;
+        }
+        .task-text { flex: 1; font-size: 16px; }
+
+        /* --- THE PRINT FIX --- */
+        @media print {
+            /* Force the browser to treat the content as one block */
+            html, body { 
+                height: auto !important; 
+                margin: 0 !important; 
+                padding: 0 !important;
+                background: white;
+            }
+
+            .container { 
+                box-shadow: none !important; 
+                width: 100% !important; 
+                max-width: 100% !important;
+                padding: 10mm !important; /* Proper paper padding */
+            }
+
+            /* Hide everything but the list and header */
+            .input-card, .print-btn, .delete-btn { 
+                display: none !important; 
+            }
+
+            /* Remove any extra space at the bottom */
+            ul { margin-bottom: 0 !important; }
+        }
+
+        /* This hides the URL/Title headers specifically */
+        @page {
+            margin: 0.5cm; /* Small margin to satisfy printer logic but hide headers */
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header-section">
+        <div id="currentDate"></div>
+        <h1>Daily Task List</h1>
+    </div>
+    
+    <div class="input-card">
+        <div class="row">
+            <div class="time-field"><label>Start</label><input type="time" id="startTime"></div>
+            <div class="time-field"><label>End</label><input type="time" id="endTime"></div>
+        </div>
+        <div class="row">
+            <input type="text" id="taskInput" class="task-input" placeholder="Task details...">
+        </div>
+        <button class="add-btn" onclick="addTask()">Add Task</button>
+    </div>
+
+    <ul id="taskList"></ul>
+
+    <button class="print-btn" onclick="window.print()">Print List</button>
+</div>
+
+<script>
+    const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+    document.getElementById('currentDate').innerText = new Date().toLocaleDateString(undefined, options);
+
+    function addTask() {
+        const start = document.getElementById('startTime').value;
+        const end = document.getElementById('endTime').value;
+        const task = document.getElementById('taskInput').value.trim();
+        if (!task) return;
+        let timeDisplay = (start && end) ? `${start} - ${end}` : (start || "Anytime");
+        const li = document.createElement('li');
+        li.innerHTML = `<span class="time-box">${timeDisplay}</span><span class="task-text">${task}</span><button class="delete-btn" onclick="this.parentElement.remove()">Remove</button>`;
+        document.getElementById('taskList').appendChild(li);
+        document.getElementById('taskInput').value = "";
+    }
+</script>
+
+</body>
+</html>
